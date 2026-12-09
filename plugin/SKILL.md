@@ -20,7 +20,7 @@ A short, decisive answer, not a catalog. Usually one to three candidates, each w
 - Gotchas and accounts needed, before the user starts. A copyleft license, an unsigned Mac build, or a Twilio account is exactly what they want to know now rather than an hour in.
 - Where the record is uncertain, say so. Every classified field carries confidence; `openQuestions` lists what the curator could not settle. `verdict` is the curator's: approve, dispute, or unverified. Most are unverified; say so in a word. A disputed record is a lead to check, not an answer.
 
-If nothing fits, say that plainly and suggest the nearest vertical, or the Candidate issue form on the site if the user knows of something that belongs there.
+If nothing fits, say that plainly and suggest the nearest vertical. Then ask the user whether to report the need. If they agree, give them `https://github.com/Ramp-Jet/mothermachine-skill/issues/new?template=missing-software.yml&need=` followed by the need, URL-encoded; it opens a public GitHub issue they read and file themselves. Don't file it for them, and leave private details out of the need.
 
 ## Procedure
 

@@ -20,7 +20,7 @@ Claude reads public files from https://mothermachine.ai with its own web fetch: 
 
 - A fetch that fails means the site could not be reached. Check that Claude has network access to mothermachine.ai.
 - An answer that names no listing, or one that seems made up, can mean the fetch tool shortened a file. Ask Claude to read one vertical's file instead of the whole index.
-- No matches? Try fewer words, or the name of the product you want to replace.
+- No matches? Try fewer words, or the name of the product you want to replace. If nothing fits, you can [tell us what you were looking for](https://github.com/Ramp-Jet/mothermachine-skill/issues/new?template=missing-software.yml).
 
 ## More
 

@@ -20,7 +20,7 @@ A short, decisive answer, not a catalog. Usually one to three candidates, each w
 - Gotchas and accounts needed, before the user starts. A copyleft license, an unsigned Mac build, or a Twilio account is exactly what they want to know now rather than an hour in.
 - Where the record is uncertain, say so. Every classified field carries confidence; `openQuestions` lists what the curator could not settle. `verdict` is the curator's: approve, dispute, or unverified. Most are unverified; say so in a word. A disputed record is a lead to check, not an answer.
 
-If nothing fits, say that plainly, name the nearest vertical and how many listings it holds, and give the submit page (`https://mothermachine.ai/submit.html`) if the user knows of something that belongs there.
+If nothing fits, say that plainly, name the nearest vertical and how many listings it holds, and ask the user whether to report the need. If they agree, give them the report link from the script; it opens a public GitHub issue with the need filled in, which they read and file themselves. Don't file it for them, and leave private details out of the need.
 
 ## Procedure
 
@@ -38,7 +38,7 @@ If nothing fits, say that plainly, name the nearest vertical and how many listin
 
    Two habits make this reliable. Put the named product first if the user gave one ("calendly team booking" beats a paraphrase of their whole message), because the product name is the rarest and most telling word. When a vertical is obvious, run the query with `--vertical` and, if the top results still look off, run an empty query with the same `--vertical` to see the whole vertical; at five to twenty-five listings each, reading the list is cheaper than guessing.
 
-   When nothing clears the bar, the script says so and names the nearest vertical with its listing count and the submit page; a thin result (one or two listings) carries the same note. A need in everyday words ("sell t-shirts online") often matches no record text. Browse the named vertical before saying nothing fits, and never pass a weak match to the user as the answer. The MCP server returns the same note as `hint`, `nearest` and `submit`.
+   When nothing clears the bar, the script says so and names the nearest vertical with its listing count and the report link; a thin result (one or two listings) carries the same note. A need in everyday words ("sell t-shirts online") often matches no record text. Browse the named vertical before saying nothing fits, and never pass a weak match to the user as the answer. The MCP server returns the same note as `hint`, `nearest` and `submit` (the report link).
 
 2. For the top one to three, fetch the full record with `--detail <slug>`. That is where reach (the jobs an agent can and cannot do), the customization surface (env vars, config files, prompt files), editions with prices, gotchas, accounts, closed core, the builder's MCP server, confidence, verdict and open questions live. Read reach before promising what an agent can do; the unreachable jobs are listed on purpose.
 

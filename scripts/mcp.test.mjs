@@ -52,6 +52,9 @@ test("the MCP server answers the handshake and exposes search, listing and vocab
     const init = await c.call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } });
     assert.equal(init.result.protocolVersion, "2025-06-18");
     assert.equal(init.result.serverInfo.name, "mothermachine");
+    assert.doesNotMatch(init.result.instructions, /submit page/, "submissions are closed; the report link replaces the page");
+    assert.match(init.result.instructions, /ask the user[^.]*report/i, "nothing is reported without the user");
+    assert.equal(init.result.serverInfo.version, JSON.parse(fs.readFileSync(path.join(here, "../package.json"), "utf8")).version, "the server reports the version npm published");
     assert.deepEqual(Object.keys(init.result.capabilities), ["tools"]);
     c.notify("notifications/initialized", {});
     const list = await c.call("tools/list", {});

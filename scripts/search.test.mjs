@@ -149,7 +149,11 @@ test("a thin or empty search names the vertical the words point at", () => {
   assert.equal(S.verticalFor("kubernetes operator"), null);
   const L9 = [{ vertical: "ecommerce" }, { vertical: "ecommerce" }, { vertical: "notes-knowledge" }];
   assert.match(S.hint("sell t-shirts online", L9, "https://x"), /nearest vertical is ecommerce \(2 listings\)/);
-  assert.match(S.hint("sell t-shirts online", L9, "https://x"), /https:\/\/x\/submit\.html$/, "the submit page is the way in for missing software");
+  const report = "https://github.com/Ramp-Jet/mothermachine-skill/issues/new?template=missing-software.yml&title=Missing%3A%20sell%20t-shirts%20online&need=sell%20t-shirts%20online";
+  assert.equal(S.reportLink("sell t-shirts online"), report, "the link opens the public issue form with the need filled in");
+  assert.ok(S.hint("sell t-shirts online", L9, "https://x").endsWith(report), "the issue form is the way in for missing software, not the closed submit page");
+  assert.match(S.hint("sell t-shirts online", L9, "https://x"), /ask the user/i, "nothing is filed without the user");
+  assert.doesNotMatch(S.hint("sell t-shirts online", L9, "https://x"), /submit\.html/);
   assert.deepEqual(S.nearest("sell t-shirts online", L9), { vertical: "ecommerce", count: 2 });
   assert.equal(S.nearest("kubernetes operator", L9), null);
   assert.match(S.hint("kubernetes operator"), /fewer words/);

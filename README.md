@@ -60,7 +60,7 @@ The skill and the MCP server read the search index and other public JSON files f
 
 - `mothermachine search failed: fetch failed` means the site could not be reached. Check that your machine or sandbox allows network access to mothermachine.ai.
 - A script that will not start usually means an older Node. Run `node --version`; it needs Node 18 or later.
-- No matches? Try fewer words, or the name of the product you want to replace. `--vocab` lists every filter value.
+- No matches? Try fewer words, or the name of the product you want to replace. If nothing fits, you can [tell us what you were looking for](https://github.com/Ramp-Jet/mothermachine-skill/issues/new?template=missing-software.yml). `--vocab` lists every filter value.
 - MCP tools missing? Restart the client, then check that it lists the `mothermachine` server.
 
 ## Support and security
@@ -77,6 +77,7 @@ Report a problem at https://github.com/Ramp-Jet/mothermachine-skill/issues. Send
 - `plugin/`: the Claude plugin for Anthropic's directory. Its `SKILL.md` runs no script and reads the site's JSON directly, because the directory takes code only from Verified organizations. The skill above is the full one.
 - `server.json`: the listing on the MCP Registry.
 - `.github/workflows/`: `release.yml` publishes a new version to npm, and `mcp-registry.yml` lists it on the MCP Registry.
+- `.github/ISSUE_TEMPLATE/missing-software.yml`: the form for a need nothing in the directory met. The skill links to it with the need filled in.
 - `LICENSE`: MIT, the same as the source repository.
 
 Everything reads the live site, so an installed copy never goes stale on data; reinstall to pick up changes to the scripts.

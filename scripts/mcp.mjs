@@ -10,9 +10,9 @@
 // notifications ignored. Written out here rather than taken from an SDK so that one file installs from the site.
 import { createInterface } from "node:readline";
 import { stdin, stdout, argv } from "node:process";
-import { rank, get, loadIndex, detailOf, alternativesPages, hint, nearest, submitPage, stacksFrom, fitting } from "./search.mjs";
+import { rank, get, loadIndex, detailOf, alternativesPages, hint, nearest, reportLink, stacksFrom, fitting } from "./search.mjs";
 
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 const PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const base = ((argv.includes("--base") ? argv[argv.indexOf("--base") + 1] : "") || "https://mothermachine.ai").replace(/\/$/, "");
 
@@ -52,11 +52,11 @@ async function run(name, a = {}) {
     let compare = [];
     if (results.some(r => r.product)) { try { compare = alternativesPages(results, query, (await get(base, "index/alternatives.json")).products).map(c => ({ ...c, page: `${base}/${c.page}` })); } catch { compare = []; } }
     const stacks = await stacksFrom(base, query, fitting(idx.listings, filters));
-    // The same hint the CLI prints, as data: the nearest vertical with its count and the submit page, so the client
+    // The same hint the CLI prints, as data: the nearest vertical with its count and the report link, so the client
     // can say plainly that nothing cleared the bar instead of treating a thin list as the answer.
     const thin = all.length < 3 && query && !stacks.length;
     return { base, query, filters, searched: idx.count, count: results.length, stacks, compare, results,
-      ...(thin ? { hint: `${all.length ? "Thin result: only " + all.length + " cleared the bar. " : "Nothing in the directory clears the bar. "}${hint(query, idx.listings, base)}`, nearest: nearest(query, idx.listings), submit: submitPage(base) } : {}) };
+      ...(thin ? { hint: `${all.length ? "Thin result: only " + all.length + " cleared the bar. " : "Nothing in the directory clears the bar. "}${hint(query, idx.listings, base)}`, nearest: nearest(query, idx.listings), submit: reportLink(query) } : {}) };
   }
   if (name === "listing") {
     if (!SLUG.test(String(a.slug || ""))) throw new Error("slug must be owner--name, letters, digits, dots, dashes and underscores only");
@@ -74,7 +74,7 @@ async function handle(msg) {
   const { id, method, params = {} } = msg;
   if (id === undefined) return; // notification: nothing to answer
   try {
-    if (method === "initialize") return reply(id, { protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOLS[0], capabilities: { tools: {} }, serverInfo: { name: "mothermachine", version: VERSION }, instructions: `Directory of software an agent can adapt or operate, read from ${base}. Search matches words against listing names, the products they replace, taglines and use-when lines; it does not understand sentences. You are the translator: reduce the user's need to the one or two things the software must do and run one short query for each ("booking", then "invoicing"). A message with two needs is two searches, not one. Set vertical when it is obvious (vocab lists the values), and when the top results still look off, search an empty query with that vertical to read the whole slice. A result with a hint says nothing cleared the bar: say so plainly, offer the nearest vertical and its count from nearest, and the submit page; do not present a weak match as the answer. Then call listing for the one or two that fit. When search returns a stack, the user named a kind of business: lead with the stack page. Pass interface: "mcp" when the user needs MCP and open: true when they say open source; the words alone do not filter. A listing's verdict says whether the curator verified the record; most are unverified.` });
+    if (method === "initialize") return reply(id, { protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOLS[0], capabilities: { tools: {} }, serverInfo: { name: "mothermachine", version: VERSION }, instructions: `Directory of software an agent can adapt or operate, read from ${base}. Search matches words against listing names, the products they replace, taglines and use-when lines; it does not understand sentences. You are the translator: reduce the user's need to the one or two things the software must do and run one short query for each ("booking", then "invoicing"). A message with two needs is two searches, not one. Set vertical when it is obvious (vocab lists the values), and when the top results still look off, search an empty query with that vertical to read the whole slice. A result with a hint says nothing cleared the bar: say so plainly, offer the nearest vertical and its count from nearest, and do not present a weak match as the answer. Then ask the user whether to report the need; if they agree, give them the submit link, a public GitHub issue with the need filled in that they read and file themselves. Then call listing for the one or two that fit. When search returns a stack, the user named a kind of business: lead with the stack page. Pass interface: "mcp" when the user needs MCP and open: true when they say open source; the words alone do not filter. A listing's verdict says whether the curator verified the record; most are unverified.` });
     if (method === "ping") return reply(id, {});
     if (method === "tools/list") return reply(id, { tools: TOOLS });
     if (method === "tools/call") {

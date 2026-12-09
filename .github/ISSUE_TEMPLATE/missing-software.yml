@@ -1,0 +1,27 @@
+# Copied into Ramp-Jet/mothermachine-skill as .github/ISSUE_TEMPLATE/missing-software.yml by tools/mirror-skill.mjs.
+# Do not edit it there. The skill's report link fills `need` by its id, so keep the ids.
+name: Missing software
+description: You looked for software in mothermachine and nothing fit.
+title: "Missing: "
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Leave out names, company details and anything private.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you were looking for
+      description: The job you wanted software to do, in your own words.
+    validations:
+      required: true
+  - type: input
+    id: software
+    attributes:
+      label: Software that might fit
+      description: A repo or product page, if you know one. Leave it blank if not.
+      placeholder: https://github.com/owner/name
+  - type: input
+    id: vertical
+    attributes:
+      label: Closest vertical you checked
+      placeholder: smb-ops-crm

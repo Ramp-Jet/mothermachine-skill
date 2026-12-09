@@ -254,17 +254,23 @@ export function line(l, base) {
 export const stackLine = s => `Stack: ${s.name}\n  ${s.roles.map(r => `${r.job}: ${r.name}${r.fits === false ? " (outside your filters)" : ""}`).join(" · ")}\n  ${s.page}  md: ${s.markdown}`;
 // What to say when a search finds nothing or little. A weak match printed as an answer misleads, so the answer is the
 // vertical the words point at with its listing count, which a vertical filter and an empty query lists whole, and the
-// submit page for software that belongs here and is missing. The CLI and the MCP server carry the same data.
+// public issue form for a need nothing met. The CLI and the MCP server carry the same data. Submissions on the site are
+// not open, and the main repository is private, so the form lives on the public skill mirror (tools/mirror-issue-form.yml).
 export function nearest(q, listings = []) {
   const v = verticalFor(q);
   return v ? { vertical: v, count: listings.filter(l => l.vertical === v).length } : null;
 }
-export const submitPage = base => `${base}/submit.html`;
+// The person opens the link, reads the prefilled form and files it with their own GitHub account; the agent files nothing.
+export const reportLink = q => {
+  const need = String(q || "").trim();
+  const params = new URLSearchParams({ template: "missing-software.yml", ...(need ? { title: `Missing: ${need}`, need } : {}) });
+  return `https://github.com/Ramp-Jet/mothermachine-skill/issues/new?${params.toString().replace(/\+/g, "%20")}`;
+};
 export function hint(q, listings = [], base = "https://mothermachine.ai") {
   const n = nearest(q, listings);
   const browse = n ? `The nearest vertical is ${n.vertical} (${n.count} listing${n.count === 1 ? "" : "s"}); an empty query filtered to vertical ${n.vertical} lists it whole.`
     : "No vertical matches these words; try fewer words, the name of the product to replace, or --vocab for the verticals.";
-  return `${browse} If software that belongs here is missing: ${submitPage(base)}`;
+  return `${browse} If nothing fits, ask the user whether to report the need; this link opens a prefilled issue they can read and file: ${reportLink(q)}`;
 }
 
 async function main() {
