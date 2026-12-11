@@ -10,7 +10,7 @@
     { "q": "schedule social media posts for several clients", "top3": ["gitroomhq--postiz-app|trypostit--trypost|brightbeanxyz--brightbean-studio"] },
     { "q": "a blog with a paid membership", "top3": ["tryghost--ghost"] },
     { "q": "check my site's seo before launch", "top3": ["seo-skills--seo-audit-skill|harlan-zw--unlighthouse|iannuttall--seo"] },
-    { "q": "ship orders with several carriers from my own warehouse", "top3": ["karrioapi--karrio"] },
+    { "q": "ship orders with several carriers from my own warehouse", "top3": [], "vertical": "ecommerce", "pending": true },
     { "q": "accept bitcoin payments at my shop", "top3": ["btcpayserver--btcpayserver|bitcart--bitcart"] },
     { "q": "manage product data for several sales channels", "top3": ["unopim--unopim"] },
     { "q": "invoice my clients and take card payments", "top3": ["invoiceninja--invoiceninja|pigontech--inkvoice"] },
