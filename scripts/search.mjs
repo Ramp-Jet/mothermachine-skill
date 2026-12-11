@@ -234,7 +234,8 @@ export async function loadIndex(base) {
 export function detailOf(l, base) {
   return { slug: l.slug, name: l.name, tagline: l.tagline, description: l.description, page: `${base}/${l.url}`, capabilities: l.capabilities, vertical: l.vertical, shape: l.shape,
     useWhen: l.useWhen, alternativeTo: l.alternativeTo, gotchas: l.gotchas, accounts: l.accounts,
-    repo: l.repos?.[0] ? { url: l.repos[0].url, license: l.repos[0].license, stars: l.repos[0].stars, lastCommit: l.repos[0].lastCommit } : null,
+    // listing.activity holds the repo figures; the top-level copies go in format version 3. Older deployments have only those.
+    repo: l.repos?.[0] ? { url: l.repos[0].url, license: l.repos[0].license, stars: l.activity?.repos?.[0]?.stars ?? l.repos[0].stars, lastCommit: l.activity?.repos?.[0]?.lastCommit ?? l.repos[0].lastCommit } : null,
     closedCore: l.closedCore ?? null,
     editions: (l.editions || []).map(e => ({ name: e.name, price: e.price, open: e.open, get: (e.distributions || []).map(d => d.command || d.image || d.url).filter(Boolean) })),
     adaptable: l.customization ? { effort: l.customization.effort, editCount: l.customization.editCount, summary: l.customization.summary, envVars: l.customization.envVars, configFiles: l.customization.configFiles, promptFiles: l.customization.promptFiles } : null,
@@ -242,7 +243,9 @@ export function detailOf(l, base) {
     a2a: l.a2a ?? null,
     // verdict is the curator's: approve, dispute, or unverified. Most records are unverified; say so when quoting them.
     verdict: l.research?.verdict ?? null,
-    confidence: l.confidence, openQuestions: l.openQuestions, lastActivity: l.lastActivity };
+    confidence: l.confidence, openQuestions: l.openQuestions, lastActivity: l.activity?.lastActivity ?? l.lastActivity,
+    // A listing with no repo has its activity checked by hand, so its last check is the date, as on the site.
+    activityAsOf: l.activity?.fetchedAt ?? l.activityCheckedOn ?? (l.repos?.length ? null : l.lastCheckedAt) ?? null };
 }
 export const licenseText = l => `${l.license || "Closed source"}${l.closedCore ? " · core closed" : ""}`;
 export function line(l, base) {

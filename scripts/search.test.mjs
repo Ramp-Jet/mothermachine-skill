@@ -296,3 +296,20 @@ test("needs score above the tagline and use-when lines and below the name and al
   ];
   assert.deepEqual(rank(N, "booking").map(l => l.slug), ["a--alt", "n--need", "t--tag", "u--use"]);
 });
+
+test("detail reads repo activity from listing.activity, so it keeps working when format version 3 drops the old fields", () => {
+  const activity = { fetchedAt: "2026-12-09", lastActivity: "2026-12-08", active: true, repos: [{ url: "https://github.com/a/b", stars: 42, lastCommit: "2026-12-08" }] };
+  const v3 = detailOf({ slug: "a--b", url: "apps/a--b.html", repos: [{ url: "https://github.com/a/b", license: "MIT" }], activity }, "https://x");
+  assert.deepEqual(v3.repo, { url: "https://github.com/a/b", license: "MIT", stars: 42, lastCommit: "2026-12-08" });
+  assert.equal(v3.lastActivity, "2026-12-08");
+  assert.equal(v3.activityAsOf, "2026-12-09", "the figures say when they were read");
+  const v2 = detailOf({ slug: "a--b", url: "apps/a--b.html", repos: [{ url: "https://github.com/a/b", license: "MIT", stars: 7, lastCommit: "2026-01-01" }], lastActivity: "2026-01-01", activityCheckedOn: "2026-02-01" }, "https://x");
+  assert.equal(v2.repo.stars, 7, "an older deployment without activity still works");
+  assert.equal(v2.lastActivity, "2026-01-01");
+  assert.equal(v2.activityAsOf, "2026-02-01");
+});
+
+test("a listing with no repo dates its activity by when it was last checked, as the site does", () => {
+  assert.equal(detailOf({ slug: "zoho-desk", url: "apps/zoho-desk.html", repos: [], activity: null, lastActivity: "2026-11-02", lastCheckedAt: "2026-11-09" }, "https://x").activityAsOf, "2026-11-09");
+  assert.equal(detailOf({ slug: "a--b", url: "apps/a--b.html", repos: [{ url: "https://github.com/a/b" }], activity: null, lastCheckedAt: "2026-11-09" }, "https://x").activityAsOf, null, "a repo listing with no read figures has no date");
+});

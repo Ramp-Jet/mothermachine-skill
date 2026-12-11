@@ -66,5 +66,5 @@ Output: says no MIT-licensed invoicing listing exists, names the closest ones wi
 ## Keep in mind
 
 - Keys and secrets are never in the records, only the names of environment variables the user will need. Do not invent values.
-- `lastActivity` is the software's last commit or release, not the date the record was checked. If it is old, say so. The record's own status is `verdict`.
+- `lastActivity` is the software's last commit or release, not the date the record was checked. If it is old, say so. `activityAsOf` is the day that date and the star count were read. The record's own status is `verdict`.
 - The directory is curated and small by design. "Not listed" means not yet reviewed, not that nothing exists.
