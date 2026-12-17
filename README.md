@@ -78,6 +78,7 @@ Report a problem at https://github.com/Ramp-Jet/mothermachine-skill/issues. Send
 - `server.json`: the listing on the MCP Registry.
 - `.github/workflows/`: `release.yml` publishes a new version to npm, and `mcp-registry.yml` lists it on the MCP Registry.
 - `.github/ISSUE_TEMPLATE/missing-software.yml`: the form for a need nothing in the directory met. The skill links to it with the need filled in.
+- `.github/ISSUE_TEMPLATE/submit-software.yml`: the form for listing software. The submit page on the site links to it.
 - `LICENSE`: MIT, the same as the source repository.
 
 Everything reads the live site, so an installed copy never goes stale on data; reinstall to pick up changes to the scripts.
