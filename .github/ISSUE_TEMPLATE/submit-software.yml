@@ -32,3 +32,12 @@ body:
       label: Alternative to
       description: Optional. A product it replaces.
       placeholder: Notion
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Is it yours?
+      description: Optional. If you own it, we may ask you questions on this issue.
+      options:
+        - I own or maintain it
+        - I use it
+        - Neither
