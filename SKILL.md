@@ -13,7 +13,7 @@ mothermachine.ai lists software that a person or their agent can take and use: p
 A short, decisive answer, not a catalog. Usually one to three candidates, each with enough to act on:
 
 - Name, one line on what it does, and the page link.
-- Which capability it is. Adaptable comes with an effort grade and a count of things to edit. Operable comes with an operability level, the interface kind, and reach coverage. State both when both apply.
+- Which capability it is. Adaptable comes with a count of things to edit and an effort grade, such as "22 edits · config only". Operable comes with an operability level, the interface kind, and reach, such as "7 of 10 jobs, from docs". Reach is read from the builder's docs, not tested; say so when you quote it. State both when both apply.
 - How to get it: the clone, install, pull, or deploy command from its editions.
 - License, and whether a paid edition exists. Every listing has a free or open edition by the site's rules; `paid: true` means a priced edition also exists, often with the team features. An edition with `price: null` has no recorded price, so do not call it free unless it is open and downloadable. Say which features sit behind it when the record does.
 - Say "open source" only when the result line shows an open license with no "core closed" mark. BUSL, Elastic and source-available code sits in readable repos but is not open source. `--open` applies the site's rule.
@@ -29,12 +29,12 @@ If nothing fits, say that plainly, name the nearest vertical and how many listin
    Run the bundled script by its full path (this skill's directory plus `scripts/search.mjs`; it does not need a particular working directory). It fetches `index/search.json` once, ranks the query words against those fields, weighting rare words over common ones, and prints compact results with links. When the query names a kind of business it also fetches `index/stacks.json` and prints that business's stack first, even when no single listing matches.
 
    ```
-   node <skill-dir>/scripts/search.mjs "<the user's need in their words>" [--vertical v] [--effort e] [--interface k] [--open] [--operable] [--adaptable] [--limit n]
+   node <skill-dir>/scripts/search.mjs "<the user's need in their words>" [--vertical v] [--effort e] [--interface k] [--open] [--operable] [--adaptable] [--sort edits] [--limit n]
    ```
 
    Verticals: content-publishing, ecommerce, notes-knowledge, invoicing-finance, smb-ops-crm, support-bookkeeping, scheduling-staffing, video-streaming, agent-infrastructure. Effort: config-only, light-edit, fork-and-modify. Interface: mcp, api, cli, sdk, config, gui; `mcp` also includes listings whose builder ships an MCP server beside another interface. `--vocab` prints every field's values with counts if the user's words map to nothing obvious.
 
-   Constraints the user states are filters, not search words. "Open source" and "self-hosted" are stop words, so pass `--open` when they say open source, `--interface mcp` when the agent must drive it over MCP, and `--effort config-only` when they will not touch code.
+   Constraints the user states are filters, not search words. "Open source" and "self-hosted" are stop words, so pass `--open` when they say open source, `--interface mcp` when the agent must drive it over MCP, and `--effort config-only` when they will not touch code. Pass `--sort edits` when they want the least to change.
 
    Two habits make this reliable. Put the named product first if the user gave one ("calendly team booking" beats a paraphrase of their whole message), because the product name is the rarest and most telling word. When a vertical is obvious, run the query with `--vertical` and, if the top results still look off, run an empty query with the same `--vertical` to see the whole vertical; at five to twenty-five listings each, reading the list is cheaper than guessing.
 

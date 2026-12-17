@@ -6,7 +6,7 @@ import { spawn } from "node:child_process"; import { fileURLToPath } from "node:
 const here = path.dirname(fileURLToPath(import.meta.url));
 // A two-listing site in a temp directory, so the test depends on the server, not on the state of the 125 records.
 const L = {
-  "cal--diy": { slug: "cal--diy", name: "Cal.diy", tagline: "Self-hosted booking pages with API v2.", useWhen: ["I want a booking page I host"], alternativeTo: ["Calendly"], accounts: [], gotchas: ["AGPL"], vertical: "scheduling-staffing", shape: "business-app", capabilities: ["adaptable", "operable"], effort: "config-only", editCount: 4, operability: "official", coverage: "complete", interfaceKind: "api", license: "MIT", paid: false, url: "apps/cal--diy.html" },
+  "cal--diy": { slug: "cal--diy", name: "Cal.diy", tagline: "Self-hosted booking pages with API v2.", useWhen: ["I want a booking page I host"], alternativeTo: ["Calendly"], accounts: [], gotchas: ["AGPL"], vertical: "scheduling-staffing", shape: "business-app", capabilities: ["adaptable", "operable"], effort: "config-only", editCount: 4, operability: "official", coverage: "complete", interfaceKind: "api", reachSummary: { reachable: 3, total: 4, method: "documented" }, license: "MIT", paid: false, url: "apps/cal--diy.html" },
   "acme--notes": { slug: "acme--notes", name: "Acme Notes", tagline: "Notes with an MCP server.", useWhen: ["I want notes my agent can read"], alternativeTo: ["Notion"], accounts: [], gotchas: [], vertical: "notes-knowledge", shape: "business-app", capabilities: ["operable"], effort: null, editCount: null, operability: "native", coverage: "complete", interfaceKind: "mcp", license: "Apache-2.0", paid: false, url: "apps/acme--notes.html" },
 };
 const STACKS = [{ slug: "barbershop", name: "Run a barbershop with your agent", page: "stacks/barbershop.html", markdown: "stacks/barbershop.md", checkedOn: "2026-11-14",
@@ -184,4 +184,20 @@ test("a server can be given its own index loader, so a host can keep the index b
     await handle({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search", arguments: { query: "booking" } } });
     assert.equal(loads, 1);
   } finally { site.close(); }
+});
+
+test("search sorts by fewest edits on request and returns the same yours and reach words the command prints", async () => {
+  const { yoursWords, reachWords } = await import("./search.mjs");
+  const site = await serve(); const c = client(site.base);
+  try {
+    await c.call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } });
+    const tool = (await c.call("tools/list")).result.tools.find(t => t.name === "search");
+    assert.deepEqual(tool.inputSchema.properties.sort.enum, ["relevance", "edits"]);
+    const r = text(await c.call("tools/call", { name: "search", arguments: { query: "", sort: "edits" } }));
+    assert.deepEqual(r.results.map(x => x.slug), ["cal--diy", "acme--notes"]);
+    assert.equal(r.results[0].yours, yoursWords(L["cal--diy"]));
+    assert.equal(r.results[0].yours, "4 edits · config only");
+    assert.equal(r.results[0].reach, reachWords(L["cal--diy"].reachSummary));
+    assert.equal(r.results[0].reach, "3 of 4 jobs, from docs");
+  } finally { c.kill(); site.close(); }
 });

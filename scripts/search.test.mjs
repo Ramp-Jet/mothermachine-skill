@@ -313,3 +313,35 @@ test("a listing with no repo dates its activity by when it was last checked, as 
   assert.equal(detailOf({ slug: "zoho-desk", url: "apps/zoho-desk.html", repos: [], activity: null, lastActivity: "2026-11-02", lastCheckedAt: "2026-11-09" }, "https://x").activityAsOf, "2026-11-09");
   assert.equal(detailOf({ slug: "a--b", url: "apps/a--b.html", repos: [{ url: "https://github.com/a/b" }], activity: null, lastCheckedAt: "2026-11-09" }, "https://x").activityAsOf, null, "a repo listing with no read figures has no date");
 });
+
+// ---- edit count and reach wording (build list PR 2) -------------------------------------------
+const EDITS = [
+  { slug: "e--many", name: "Many", tagline: "t", capabilities: ["adaptable", "operable"], effort: "config-only", editCount: 30, operability: "official", coverage: "partial", interfaceKind: "api", reachSummary: { reachable: 7, total: 10, method: "documented" }, url: "apps/e--many.html" },
+  { slug: "e--none", name: "None", tagline: "t", capabilities: ["operable"], effort: null, editCount: null, operability: "native", coverage: "complete", interfaceKind: "mcp", reachSummary: { reachable: 2, total: 2, method: "documented" }, url: "apps/e--none.html" },
+  { slug: "e--few", name: "Few", tagline: "t", capabilities: ["adaptable"], effort: "light-edit", editCount: 4, operability: null, url: "apps/e--few.html" },
+];
+test("the result line leads with the edit count and names how reach was read", () => {
+  assert.equal(S.yoursWords(EDITS[0]), "30 edits · config only");
+  assert.equal(S.yoursWords({ effort: "light-edit", editCount: 1 }), "1 edit · light edit");
+  assert.equal(S.yoursWords(EDITS[1]), null);
+  assert.equal(S.reachWords(EDITS[0].reachSummary), "7 of 10 jobs, from docs");
+  assert.equal(S.reachWords(null), null);
+  const out = line(EDITS[0], "https://x");
+  assert.match(out, /yours: 30 edits · config only/);
+  assert.match(out, /agent: official\/api, 7 of 10 jobs, from docs/);
+  assert.doesNotMatch(out, /\d+ of \d+ jobs(?!, from docs)/);
+});
+test("sort by edits puts the fewest edits first and listings with nothing to edit last", () => {
+  assert.deepEqual(S.sortResults(EDITS, "edits").map(l => l.slug), ["e--few", "e--many", "e--none"]);
+  assert.deepEqual(S.sortResults(EDITS, "relevance").map(l => l.slug), EDITS.map(l => l.slug), "relevance keeps the ranked order");
+  assert.throws(() => S.sortResults(EDITS, "stars"), /relevance, edits/);
+});
+test("the command takes --sort edits", async () => {
+  const s = await site({ "index/search.json": { count: EDITS.length, listings: EDITS } });
+  try {
+    const json = JSON.parse(await runCli(s.base, "", "--adaptable", "--sort", "edits", "--json"));
+    assert.deepEqual(json.results.map(r => r.slug), ["e--few", "e--many"]);
+    assert.equal(json.results[1].yours, "30 edits · config only");
+    assert.equal(json.results[1].reach, "7 of 10 jobs, from docs");
+  } finally { s.close(); }
+});

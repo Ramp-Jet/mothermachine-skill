@@ -11,9 +11,9 @@
 // createServer() is the protocol without the transport, so the hosted Worker in workers/mcp/ answers with this same
 // code (adr/0022). Importing this file starts nothing; running it starts the stdio loop.
 import { fileURLToPath } from "node:url";
-import { rank, get, loadIndex as fetchIndex, detailOf, alternativesPages, hint, nearest, reportLink, stacksFrom, fitting } from "./search.mjs";
+import { rank, get, loadIndex as fetchIndex, detailOf, alternativesPages, hint, nearest, reportLink, stacksFrom, fitting, sortResults, SORTS, yoursWords, reachWords } from "./search.mjs";
 
-const VERSION = "1.6.2";
+const VERSION = "1.7.0";
 const PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 const TOOLS = [
@@ -27,6 +27,7 @@ const TOOLS = [
       adaptable: { type: "boolean", description: "Only listings whose source is public with a named surface to change." },
       interface: { type: "string", enum: ["mcp", "api", "cli", "sdk", "config", "gui"], description: "Only listings an agent drives through this interface kind. mcp also includes listings whose builder ships an MCP server beside another interface." },
       open: { type: "boolean", description: "Only open source listings by the site's rule: an open license, no source-available or Commons Clause terms, and no closed core." },
+      sort: { type: "string", enum: SORTS, description: "relevance (default) keeps the ranked order; edits puts the fewest edits to make it yours first." },
       limit: { type: "integer", minimum: 1, maximum: 25, description: "How many results; default 8." } },
       additionalProperties: false },
     annotations: { title: "Search mothermachine", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } },
@@ -43,14 +44,14 @@ const SLUG = /^[A-Za-z0-9._-]+$/;
 // base is the site the tools read. loadIndex can be replaced by a host that keeps the index between requests.
 export function createServer({ base = "https://mothermachine.ai", loadIndex = fetchIndex } = {}) {
 base = base.replace(/\/$/, "");
-const strip = ({ effortRank, score, matched, ...l }) => ({ ...l, score, matched, page: `${base}/${l.url}`, json: `${base}/apps/${l.slug}.json` });
+const strip = ({ effortRank, score, matched, ...l }) => ({ ...l, score, matched, yours: yoursWords(l), reach: reachWords(l.reachSummary), page: `${base}/${l.url}`, json: `${base}/apps/${l.slug}.json` });
 async function run(name, a = {}) {
   if (name === "search") {
     const idx = await loadIndex(base);
     const filters = { vertical: a.vertical || null, effort: a.effort || null, operability: a.operability || null, operable: !!a.operable, adaptable: !!a.adaptable, interface: a.interface || null, open: !!a.open };
     const limit = Math.min(Math.max(Number(a.limit) || 8, 1), 25);
     const query = String(a.query || "");
-    const all = rank(idx.listings, query, filters);
+    const all = sortResults(rank(idx.listings, query, filters), a.sort || "relevance");
     const results = all.slice(0, limit).map(strip);
     // The compare page for a named product, when the site has one. One more small fetch, only on a product hit.
     let compare = [];

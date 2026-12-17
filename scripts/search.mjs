@@ -5,6 +5,7 @@
 //   node search.mjs "open source notion" --json                  same, as JSON
 //   node search.mjs "crm" --vertical smb-ops-crm --effort config-only --operable --limit 5
 //   node search.mjs "zendesk" --interface mcp --open             only MCP-driven, only open source
+//   node search.mjs "" --adaptable --sort edits                   fewest edits to make it yours first
 //   node search.mjs "" --vertical scheduling-staffing                 everything in one vertical
 //   node search.mjs --detail usememos--memos                      the full record, trimmed to what matters
 //   node search.mjs --vocab                                       fields, values and counts
@@ -271,11 +272,24 @@ export function detailOf(l, base) {
     // A listing with no repo has its activity checked by hand, so its last check is the date, as on the site.
     activityAsOf: l.activity?.fetchedAt ?? l.activityCheckedOn ?? (l.repos?.length ? null : l.lastCheckedAt) ?? null };
 }
+// One wording for the CLI, the MCP server and the site (tools/build-site.mjs imports these). The edit count leads because
+// it tells listings apart; most are config only. Reach was read from docs unless every job was run against a live copy.
+const EFFORT_WORDS = { "config-only": "config only", "light-edit": "light edit", "fork-and-modify": "fork and modify" };
+export const yoursWords = l => !l?.effort ? null
+  : l.editCount == null ? EFFORT_WORDS[l.effort] ?? l.effort : `${l.editCount} ${l.editCount === 1 ? "edit" : "edits"} · ${EFFORT_WORDS[l.effort] ?? l.effort}`;
+export const reachWords = s => s?.total ? `${s.reachable} of ${s.total} jobs, ${s.method === "exercised" ? "tested" : "from docs"}` : null;
+export const SORTS = ["relevance", "edits"];
+// Fewest edits first; a listing with nothing to edit goes last. Array sort is stable, so ties keep the ranked order.
+export function sortResults(list, sort = "relevance") {
+  if (!SORTS.includes(sort)) throw new Error(`sort must be one of ${SORTS.join(", ")}`);
+  const edits = l => l.effort && l.editCount != null ? l.editCount : Infinity;
+  return sort === "edits" ? [...list].sort((a, b) => edits(a) - edits(b)) : [...list];
+}
 export const licenseText = l => `${l.license || "Closed source"}${l.closedCore ? " · core closed" : ""}`;
 export function line(l, base) {
   const caps = (l.capabilities || []).map(c => c[0].toUpperCase()).join("+");
-  const yours = l.effort ? `${l.effort}${l.editCount != null ? ` (${l.editCount} to edit)` : ""}` : "–";
-  const agent = l.operability ? `${l.operability}/${l.interfaceKind || "?"}${l.mcpServer && l.interfaceKind !== "mcp" ? "+mcp" : ""}${l.coverage ? ` ${l.coverage}` : ""}` : "–";
+  const yours = yoursWords(l) || "–", reach = reachWords(l.reachSummary);
+  const agent = l.operability ? `${l.operability}/${l.interfaceKind || "?"}${l.mcpServer && l.interfaceKind !== "mcp" ? "+mcp" : ""}${reach ? `, ${reach}` : l.coverage ? ` ${l.coverage}` : ""}` : "–";
   return `${l.slug}\n  ${l.tagline || l.summary}\n  ${caps} · yours: ${yours} · agent: ${agent} · ${licenseText(l)}${l.a2a ? ` · A2A: ${l.a2a}` : ""}${l.paid ? " · paid edition" : ""}${(l.alternativeTo || []).length ? ` · alt to ${l.alternativeTo.join(", ")}` : ""}\n  ${base}/${l.url}  json: ${base}/apps/${l.slug}.json`;
 }
 export const stackLine = s => `Stack: ${s.name}\n  ${s.roles.map(r => `${r.job}: ${r.name}${r.fits === false ? " (outside your filters)" : ""}`).join(" · ")}\n  ${s.page}  md: ${s.markdown}`;
@@ -310,13 +324,13 @@ async function main() {
   const listings = idx.listings;
   const filters = { vertical: flag("vertical"), effort: flag("effort"), operability: flag("operability"), operable: !!flag("operable"), adaptable: !!flag("adaptable"), interface: flag("interface"), open: !!flag("open") };
   const limit = Number(flag("limit") || 8);
-  const all = rank(listings, query, filters);
+  const all = sortResults(rank(listings, query, filters), flag("sort") || "relevance");
   const res = all.slice(0, limit);
   // The compare page is the best single link for a named product. One more small fetch, only when a product was named.
   let compare = [];
   if (res.some(r => r.product)) { try { compare = alternativesPages(res, query, (await get(base, "index/alternatives.json")).products); } catch { compare = []; } }
   const stacks = await stacksFrom(base, query, fitting(listings, filters));
-  if (flag("json")) { console.log(JSON.stringify({ base, query, filters, count: res.length, stacks, compare: compare.map(c => ({ ...c, page: `${base}/${c.page}` })), results: res.map(({ effortRank, ...r }) => r) })); return; }
+  if (flag("json")) { console.log(JSON.stringify({ base, query, filters, count: res.length, stacks, compare: compare.map(c => ({ ...c, page: `${base}/${c.page}` })), results: res.map(({ effortRank, ...r }) => ({ ...r, yours: yoursWords(r), reach: reachWords(r.reachSummary) })) })); return; }
   // A stack answers a business better than any one listing, so it comes first, and it stands even when no listing matched.
   for (const s of stacks) console.log(stackLine(s) + "\n");
   if (!res.length) { if (!stacks.length) console.log(`Nothing in the directory clears the bar for "${query}". ${hint(query, listings, base)}`); return; }
