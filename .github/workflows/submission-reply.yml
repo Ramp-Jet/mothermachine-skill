@@ -1,0 +1,26 @@
+name: Submission reply
+# Copied into Ramp-Jet/mothermachine-skill by tools/mirror-skill.mjs. Do not edit it there.
+# Tells a submitter at once that their submission arrived (adr/0038). The result comes later,
+# from research/intake-submissions.mjs. Anyone can open an issue, so this job reads nothing
+# they wrote: the reply is fixed text and the issue number is the only input.
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  reply:
+    if: contains(github.event.issue.labels.*.name, 'submission')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reply
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          BODY: |
+            Thanks for submitting. We got it.
+
+            A person checks every submission before anything is listed, so this can take a while. We'll reply here with the result.
+
+            This issue is public. Never paste a key, token or password here. If you did, revoke it now and edit it out.
+        run: gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$BODY"
