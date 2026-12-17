@@ -157,3 +157,31 @@ test("a reply still arrives when the client closes stdin right after sending the
     assert.deepEqual(ids, [1, 2], `got replies ${ids}`);
   } finally { site.close(); }
 });
+
+// The handler is importable, so the hosted Worker (workers/mcp/) answers with the same code as the stdio server (adr/0022).
+test("importing mcp.mjs starts nothing, and its handler answers a message with a reply object", async () => {
+  const { createServer } = await import("./mcp.mjs");
+  const site = await serve();
+  try {
+    const { handle } = createServer({ base: site.base });
+    const init = await handle({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } });
+    assert.equal(init.id, 1);
+    assert.equal(init.result.serverInfo.name, "mothermachine");
+    assert.equal(await handle({ jsonrpc: "2.0", method: "notifications/initialized" }), null, "a notification gets no reply");
+    const found = await handle({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "search", arguments: { query: "booking" } } });
+    assert.equal(JSON.parse(found.result.content[0].text).results[0].slug, "cal--diy");
+    assert.equal((await handle({ jsonrpc: "2.0", id: 3, method: "nope" })).error.code, -32601);
+  } finally { site.close(); }
+});
+
+test("a server can be given its own index loader, so a host can keep the index between requests", async () => {
+  const { createServer } = await import("./mcp.mjs");
+  const site = await serve();
+  try {
+    let loads = 0;
+    const { loadIndex } = await import("./search.mjs");
+    const { handle } = createServer({ base: site.base, loadIndex: async b => { loads++; return loadIndex(b); } });
+    await handle({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search", arguments: { query: "booking" } } });
+    assert.equal(loads, 1);
+  } finally { site.close(); }
+});

@@ -8,13 +8,13 @@
 // same rank() over the same index/search.json, so the skill and the server cannot disagree (adr/0009).
 // The protocol is the MCP stdio transport: one JSON-RPC 2.0 message per line, requests answered by id,
 // notifications ignored. Written out here rather than taken from an SDK so that one file installs from the site.
-import { createInterface } from "node:readline";
-import { stdin, stdout, argv } from "node:process";
-import { rank, get, loadIndex, detailOf, alternativesPages, hint, nearest, reportLink, stacksFrom, fitting } from "./search.mjs";
+// createServer() is the protocol without the transport, so the hosted Worker in workers/mcp/ answers with this same
+// code (adr/0022). Importing this file starts nothing; running it starts the stdio loop.
+import { fileURLToPath } from "node:url";
+import { rank, get, loadIndex as fetchIndex, detailOf, alternativesPages, hint, nearest, reportLink, stacksFrom, fitting } from "./search.mjs";
 
-const VERSION = "1.6.1";
+const VERSION = "1.6.2";
 const PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
-const base = ((argv.includes("--base") ? argv[argv.indexOf("--base") + 1] : "") || "https://mothermachine.ai").replace(/\/$/, "");
 
 const TOOLS = [
   { name: "search", description: "Search mothermachine.ai, a directory of software an agent can adapt (pull the source and configure it) or operate (drive it through an MCP server, API, CLI, or config). Give one thing the software must do, in a word or two (\"booking\", \"invoicing\"), the commercial product to replace (\"replace Calendly\"), or the kind of business the user runs (\"barbershop software\"). A need with two parts is two calls. Returns ranked listings with the repo, how much is yours to change, how an agent reaches it, the license, and links to the page and JSON record. A query that names a kind of business also returns its stack: the page that names the listing for each job that business needs and how the apps hand work to each other. With a filter set, each of its jobs says whether its listing fits the filter. Empty query with a filter lists a whole slice.",
@@ -39,6 +39,10 @@ const TOOLS = [
 ];
 
 const SLUG = /^[A-Za-z0-9._-]+$/;
+
+// base is the site the tools read. loadIndex can be replaced by a host that keeps the index between requests.
+export function createServer({ base = "https://mothermachine.ai", loadIndex = fetchIndex } = {}) {
+base = base.replace(/\/$/, "");
 const strip = ({ effortRank, score, matched, ...l }) => ({ ...l, score, matched, page: `${base}/${l.url}`, json: `${base}/apps/${l.slug}.json` });
 async function run(name, a = {}) {
   if (name === "search") {
@@ -67,12 +71,13 @@ async function run(name, a = {}) {
   throw Object.assign(new Error(`unknown tool ${name}`), { code: -32602 });
 }
 
-const reply = (id, result) => stdout.write(JSON.stringify({ jsonrpc: "2.0", id, result }) + "\n");
-const fail = (id, code, message) => stdout.write(JSON.stringify({ jsonrpc: "2.0", id, error: { code, message } }) + "\n");
+const reply = (id, result) => ({ jsonrpc: "2.0", id, result });
+const fail = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
 
+// One JSON-RPC message in, its reply out; null for a notification, which gets no reply.
 async function handle(msg) {
-  const { id, method, params = {} } = msg;
-  if (id === undefined) return; // notification: nothing to answer
+  const { id, method, params = {} } = msg || {};
+  if (id === undefined) return null;
   try {
     if (method === "initialize") return reply(id, { protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOLS[0], capabilities: { tools: {} }, serverInfo: { name: "mothermachine", version: VERSION }, instructions: `Directory of software an agent can adapt or operate, read from ${base}. Search matches words against listing names, the products they replace, taglines and use-when lines; it does not understand sentences. You are the translator: reduce the user's need to the one or two things the software must do and run one short query for each ("booking", then "invoicing"). A message with two needs is two searches, not one. Set vertical when it is obvious (vocab lists the values), and when the top results still look off, search an empty query with that vertical to read the whole slice. A result with a hint says nothing cleared the bar: say so plainly, offer the nearest vertical and its count from nearest, and do not present a weak match as the answer. Then ask the user whether to report the need; if they agree, give them the submit link, a public GitHub issue with the need filled in that they read and file themselves. Then call listing for the one or two that fit. When search returns a stack, the user named a kind of business: lead with the stack page. Pass interface: "mcp" when the user needs MCP and open: true when they say open source; the words alone do not filter. A listing's verdict says whether the curator verified the record; most are unverified.` });
     if (method === "ping") return reply(id, {});
@@ -85,12 +90,23 @@ async function handle(msg) {
     return fail(id, -32601, `method not found: ${method}`);
   } catch (e) { return fail(id, -32603, e.message); }
 }
+return { handle, parseError: () => fail(null, -32700, "parse error") };
+}
 
-// Requests still being answered when the client closes its end; exit only after they are written.
-const pending = new Set();
-createInterface({ input: stdin }).on("line", line => {
-  if (!line.trim()) return;
-  let msg; try { msg = JSON.parse(line); } catch { return fail(null, -32700, "parse error"); }
-  const p = handle(msg).finally(() => pending.delete(p)); pending.add(p);
-});
-stdin.on("end", () => Promise.allSettled([...pending]).then(() => process.exit(0)));
+// The stdio transport. It runs when this file is run, and when cli.mjs is given `mcp`.
+export async function serveStdio(argv = process.argv) {
+  const { createInterface } = await import("node:readline");
+  const { stdin, stdout } = process;
+  const base = (argv.includes("--base") ? argv[argv.indexOf("--base") + 1] : "") || "https://mothermachine.ai";
+  const server = createServer({ base });
+  const write = m => { if (m) stdout.write(JSON.stringify(m) + "\n"); };
+  // Requests still being answered when the client closes its end; exit only after they are written.
+  const pending = new Set();
+  createInterface({ input: stdin }).on("line", line => {
+    if (!line.trim()) return;
+    let msg; try { msg = JSON.parse(line); } catch { return write(server.parseError()); }
+    const p = server.handle(msg).then(write).finally(() => pending.delete(p)); pending.add(p);
+  });
+  stdin.on("end", () => Promise.allSettled([...pending]).then(() => process.exit(0)));
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === (await import("node:fs")).realpathSync(process.argv[1])) await serveStdio();

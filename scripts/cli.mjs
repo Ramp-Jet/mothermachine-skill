@@ -16,5 +16,5 @@ const USAGE = `Search mothermachine.ai, a directory of software an agent can ada
 const args = argv.slice(2);
 if (!args.length || args[0] === "--help" || args[0] === "-h") console.log(USAGE);
 else if (args[0] === "--version" || args[0] === "-v") console.log(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version);
-else if (args[0] === "mcp") await import("./mcp.mjs");
+else if (args[0] === "mcp") await (await import("./mcp.mjs")).serveStdio(argv);
 else (await import("./search.mjs")).cli();
