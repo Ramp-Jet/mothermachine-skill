@@ -46,9 +46,16 @@ const HINT = new Set(["api", "rest", "mcp", "cli", "sdk", "server", "docker", "w
 // "make" is a stop word and also a product. A stop word counts as a product only where a person names one: as the whole
 // query, or beside a word for replacing it ("Make alternative", "alternative to Make", "replace Make").
 const REPLACING = new Set(["alternative", "alternatives", "replace", "replacing", "replacement", "instead", "vs", "versus"]);
+// Every product name in the index, lower-cased, kept with the listings array it came from.
+const namesByIndex = new WeakMap();
+const productNames = listings => {
+  let n = namesByIndex.get(listings);
+  if (!n) { n = new Set(listings.flatMap(l => [l.name, ...(l.alternativeTo || [])]).map(x => String(x).toLowerCase())); namesByIndex.set(listings, n); }
+  return n;
+};
 const queryTerms = (q, listings) => {
   const all = words(q);
-  const names = new Set(listings.flatMap(l => [l.name, ...(l.alternativeTo || [])]).map(n => String(n).toLowerCase()));
+  const names = productNames(listings);
   const named = all.filter((w, i) => w.length > 2 && STOP.has(w) && names.has(w) &&
     (all.length === 1 || REPLACING.has(all[i + 1]) || REPLACING.has(all[i - 1]) || (all[i - 1] === "to" && REPLACING.has(all[i - 2]))));
   return [...new Set([...tokens(q), ...named].map(stem))];
@@ -65,11 +72,28 @@ const FIELDS = l => [
 // A query token hits a field when its stem is a word there, or (five letters or more) when one starts with the other:
 // "booking" should find "bookings", and "invoice" should find "invoicing", whose stem "invoic" starts "invoice". It must
 // start the word: "point" inside "appointments" is a different word, and it found a booking tool for "point of sale".
-const hit = (t, text, ft) => ft.has(t) || (t.length >= 5 && (words(text).some(w => w.startsWith(t)) || [...ft].some(s => s.length >= 5 && t.startsWith(s))));
 // A product field keeps its stop words, so that a query naming Make can find the word "Make" there.
 const fieldWords = (text, isProduct) => new Set((isProduct ? words(text) : tokens(text)).map(stem));
+// Each listing's fields split into words once, then kept with the listing. rank() runs every query word against every
+// field of every listing, and splitting the text again each time was nearly all of its cost: 94 ms a query, warm, in
+// December 2026, against the 10 ms a Cloudflare Worker on the Free plan may spend (adr/0022).
+const prepared = new WeakMap();
+const fieldsOf = l => {
+  let f = prepared.get(l);
+  if (!f) {
+    f = FIELDS(l).map(([text, w, isProduct]) => { const ft = fieldWords(text, isProduct); return { text, w, isProduct, ft, ws: words(text), long: [...ft].filter(x => x.length >= 5) }; });
+    prepared.set(l, f);
+  }
+  return f;
+};
+const hit = (t, f) => f.ft.has(t) || (t.length >= 5 && (f.ws.some(w => w.startsWith(t)) || f.long.some(x => t.startsWith(x))));
 // The words that make up a product's name: its tokens, or the name itself when every word of it is a stop word.
-const nameWords = p => { const t = tokens(p); return (t.length ? t : words(p)).map(stem); };
+const nameCache = new Map();
+const nameWords = p => {
+  let n = nameCache.get(p);
+  if (!n) { const t = tokens(p); n = (t.length ? t : words(p)).map(stem); nameCache.set(p, n); }
+  return n;
+};
 // Words people use for a need that the records rarely use. They do not score; they name the vertical to browse
 // when a search comes back empty or thin, because reading a vertical of 16 is cheaper than guessing.
 export const VERTICAL_WORDS = {
@@ -112,7 +136,7 @@ export function rank(listings, q, filters = {}) {
   // A word is rare when fewer than one listing in twenty carries it (six of the 129 listed in November 2026).
   const rare = Math.max(2, Math.floor(listings.length / 20));
   // Words that appear in many listings say little about which one the user means. Weight by rarity.
-  const df = Object.fromEntries(qt.map(t => [t, listings.filter(l => FIELDS(l).some(([text, , isProduct]) => hit(t, text, fieldWords(text, isProduct)))).length]));
+  const df = Object.fromEntries(qt.map(t => [t, listings.filter(l => fieldsOf(l).some(f => hit(t, f))).length]));
   const rarity = t => 1 / Math.log2(2 + (df[t] || 0));
   const out = [];
   for (const l of listings) {
@@ -133,10 +157,10 @@ export function rank(listings, q, filters = {}) {
       // "Invoice Ninja", "management" out of "Jira Service Management") is a strong clue but not a product search: it
       // scores above a tagline word and below the whole name, so GLPI does not lead a search for Jira.
       const names = t => [l.name, ...(l.alternativeTo || [])].some(p => { const pt = nameWords(p); return pt.includes(t) && pt.every(x => qset.has(x)); });
-      for (const [text, w, isProduct] of FIELDS(l)) {
-        const ft = fieldWords(text, isProduct);
-        const exact = ft.has(t);
-        if (exact || (!isProduct && hit(t, text, ft))) {
+      for (const f of fieldsOf(l)) {
+        const { w, isProduct } = f;
+        const exact = f.ft.has(t);
+        if (exact || (!isProduct && hit(t, f))) {
           const whole = isProduct && exact && names(t);
           const v = HINT.has(t) ? 1 : isProduct && !whole ? 4 : w; sum += v; best = Math.max(best, v); if (whole) product = true;
         }
