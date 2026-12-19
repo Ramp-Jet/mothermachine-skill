@@ -150,6 +150,9 @@ export function rank(listings, q, filters = {}) {
   // Words that appear in many listings say little about which one the user means. Weight by rarity.
   const df = Object.fromEntries(qt.map(t => [t, listings.filter(l => fieldsOf(l).some(f => hit(t, f))).length]));
   const rarity = t => 1 / Math.log2(2 + (df[t] || 0));
+  // The subject words some listing carries, and the fewest listings any of them is found in.
+  const found = qt.filter(t => !HINT.has(t) && df[t]);
+  const rarest = Math.min(...found.map(t => df[t]));
   const out = [];
   for (const l of listings) {
     if (filters.vertical && l.vertical !== filters.vertical) continue;
@@ -193,9 +196,18 @@ export function rank(listings, q, filters = {}) {
     // a listing in, and one word out of "church membership database" is not an answer to it. A two-need question thus
     // prefers a listing that is the answer to one need over one that brushes both; a longer question that matches one
     // word is better served by the vertical hint.
+    // When three words or more of the question are found in the directory, two common words are not a match either:
+    // "system" and "online" found an assembly tool for "learning management system for online courses". One of the two
+    // must be rare and sit in the tagline or above. And when every word of such a question is found, one word is a match
+    // when it is the rarest of them and sits in the needs or a product name: "course" is that question's subject, and the
+    // course platform answers it. A word no listing carries ("fleet", "dental") says the directory lacks the subject, so
+    // a lone rare word is not an answer to that question.
     const lone = [...hits][0];
-    const strong = hits.size >= 2 || product || (subjects <= 1 && hits.size === 1) ||
-      (hits.size === 1 && subjects <= 2 && (weight[lone] >= 4 || ((df[lone] || 0) <= rare && weight[lone] >= 3)));
+    const rareHit = t => (df[t] || 0) <= rare && weight[t] >= 3;
+    const strong = (hits.size >= 2 && (found.length <= 2 || hits.size >= 3 || [...hits].some(rareHit))) || product ||
+      (subjects <= 1 && hits.size === 1) ||
+      (hits.size === 1 && subjects <= 2 && (weight[lone] >= 4 || rareHit(lone))) ||
+      (hits.size === 1 && found.length >= 3 && found.length === subjects && weight[lone] >= 4 && rareHit(lone) && df[lone] === rarest);
     if (score > 0 && (strong || !qt.length)) out.push({ ...l, score: +score.toFixed(2), matched: [...hits], product });
   }
   // Ties: an interface an agent can drive beats screen control (CONTEXT.md sorts GUI last), then less effort, then name.
