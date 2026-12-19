@@ -49,7 +49,7 @@
     { "q": "vehicle fleet maintenance", "top3": [], "vertical": null },
     { "q": "dental charting for my practice", "top3": [], "vertical": null },
     { "q": "fleet tracking for delivery vans", "top3": [], "vertical": null },
-    { "q": "learning management system for online courses", "pending": "online and learn, or online and system, are two generic words that a store and an MSP tool match; needs a stricter two-word rule or a job filter", "top3": [], "vertical": null },
+    { "q": "learning management system for online courses", "pending": "CourseLit, listed after this case was written, sells courses with lessons, quizzes and student progress; it matches only the word course, while online and system, two generic words, let a meeting tool and an MSP tool through; needs a stricter two-word rule", "top3": ["codelitdev--courselit"] },
     { "q": "church membership database", "pending": "membership and database are generic words that a notes database with members matches; needs a stricter two-word rule or a job filter", "top3": [], "vertical": null },
     { "q": "track my car's fuel and mileage", "top3": [], "vertical": null }
   ],
