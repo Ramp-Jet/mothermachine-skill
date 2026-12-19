@@ -54,7 +54,7 @@ const productNames = listings => {
   if (!n) { n = new Set(listings.flatMap(l => [l.name, ...(l.alternativeTo || [])]).map(x => String(x).toLowerCase())); namesByIndex.set(listings, n); }
   return n;
 };
-const queryTerms = (q, listings) => {
+export const queryTerms = (q, listings) => {
   const all = words(q);
   const names = productNames(listings);
   const named = all.filter((w, i) => w.length > 2 && STOP.has(w) && names.has(w) &&
@@ -88,6 +88,17 @@ const fieldsOf = l => {
   return f;
 };
 const hit = (t, f) => f.ft.has(t) || (t.length >= 5 && (f.ws.some(w => w.startsWith(t)) || f.long.some(x => t.startsWith(x))));
+// The terms a listing can be found by, each with the words in its fields that reduce to it. tools/build-site.mjs writes
+// one file per term from this, so a fetch-only agent reads the same terms rank() matches (build list PR 8).
+export function termWords(l) {
+  const out = new Map();
+  for (const [text, , isProduct] of FIELDS(l)) for (const w of (isProduct ? words(text) : tokens(text))) {
+    const t = stem(w);
+    if (!out.has(t)) out.set(t, new Set());
+    out.get(t).add(w);
+  }
+  return out;
+}
 // The words that make up a product's name: its tokens, or the name itself when every word of it is a stop word.
 const nameCache = new Map();
 const nameWords = p => {
