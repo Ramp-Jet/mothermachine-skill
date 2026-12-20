@@ -16,7 +16,7 @@ import { rank, get, loadIndex as fetchIndex, detailOf, alternativesPages, hint, 
 const VERSION = "1.7.0";
 const PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
-const TOOLS = [
+export const TOOLS = [
   { name: "search", description: "Search mothermachine.ai, a directory of software an agent can adapt (pull the source and configure it) or operate (drive it through an MCP server, API, CLI, or config). Give one thing the software must do, in a word or two (\"booking\", \"invoicing\"), the commercial product to replace (\"replace Calendly\"), or the kind of business the user runs (\"barbershop software\"). A need with two parts is two calls. Returns ranked listings with the repo, how much is yours to change, how an agent reaches it, the license, and links to the page and JSON record. A query that names a kind of business also returns its stack: the page that names the listing for each job that business needs and how the apps hand work to each other. With a filter set, each of its jobs says whether its listing fits the filter. Empty query with a filter lists a whole slice.",
     inputSchema: { type: "object", properties: {
       query: { type: "string", description: "One need in a word or two (\"booking\"), or a product name. Not the user's whole sentence. May be empty when a filter is set." },

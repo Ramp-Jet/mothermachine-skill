@@ -18,7 +18,28 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const args = ARGV.slice(2);
-const BOOL = new Set(["json", "operable", "adaptable", "vocab", "open"]);
+export const SORTS = ["relevance", "edits"];
+// Every flag the command reads. The parser, --help and the table on agents.html all come from this list, so they agree.
+export const CLI_FLAGS = [
+  { name: "vertical", takes: "<vertical>", text: "Only this vertical. --vocab lists the values." },
+  { name: "effort", takes: "config-only | light-edit | fork-and-modify", text: "How much work it is to make it yours." },
+  { name: "operability", takes: "<level>", text: "How an agent drives it: native, official, wrapped, config or gui." },
+  { name: "interface", takes: "mcp | api | cli | sdk | config | gui", text: "Only software an agent drives through this interface. mcp also counts a builder's MCP server beside another interface." },
+  { name: "operable", takes: "", text: "Only software an agent can operate through an interface." },
+  { name: "adaptable", takes: "", text: "Only software with public source and a named surface to change." },
+  { name: "open", takes: "", text: "Only open source, by the site's rule." },
+  { name: "sort", takes: SORTS.join(" | "), text: "relevance keeps the ranked order and is the default. edits puts the fewest edits to make it yours first." },
+  { name: "limit", takes: "<n>", text: "How many results. The default is 8." },
+  { name: "json", takes: "", text: "Print JSON instead of text." },
+  { name: "detail", takes: "<slug>", text: "One listing's full record, trimmed to what matters." },
+  { name: "vocab", takes: "", text: "Every field, its values and how many listings carry each." },
+  { name: "base", takes: "<url>", text: "Search another copy of the site, such as a local checkout on a port." },
+  { name: "help", takes: "", text: "Print these flags." },
+];
+const HELP_COL = 40;
+export const flagHelp = () => CLI_FLAGS.map(f => { const head = `  --${f.name}${f.takes ? ` ${f.takes}` : ""}`;
+  return head.length < HELP_COL ? head.padEnd(HELP_COL) + f.text : `${head}\n${" ".repeat(HELP_COL)}${f.text}`; }).join("\n");
+const BOOL = new Set(CLI_FLAGS.filter(f => !f.takes).map(f => f.name));
 const flag = n => { const i = args.indexOf(`--${n}`); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith("--") && !BOOL.has(n) ? args[i + 1] : true) : null; };
 const base = (flag("base") || "https://mothermachine.ai").replace(/\/$/, "");
 const query = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--") && !BOOL.has(args[i - 1].slice(2)))).join(" ").trim();
@@ -301,7 +322,6 @@ const EFFORT_WORDS = { "config-only": "config only", "light-edit": "light edit",
 export const yoursWords = l => !l?.effort ? null
   : l.editCount == null ? EFFORT_WORDS[l.effort] ?? l.effort : `${l.editCount} ${l.editCount === 1 ? "edit" : "edits"} · ${EFFORT_WORDS[l.effort] ?? l.effort}`;
 export const reachWords = s => s?.total ? `${s.reachable} of ${s.total} jobs, ${s.method === "exercised" ? "tested" : "from docs"}` : null;
-export const SORTS = ["relevance", "edits"];
 // Fewest edits first; a listing with nothing to edit goes last. Array sort is stable, so ties keep the ranked order.
 export function sortResults(list, sort = "relevance") {
   if (!SORTS.includes(sort)) throw new Error(`sort must be one of ${SORTS.join(", ")}`);
@@ -338,6 +358,7 @@ export function hint(q, listings = [], base = "https://mothermachine.ai") {
 }
 
 async function main() {
+  if (flag("help")) { console.log(`node search.mjs "<need>" [flags]\n\n${flagHelp()}`); return; }
   if (flag("vocab")) { const v = await get(base, "index/vocab.json"); for (const f of v.fields) console.log(`${f.name}: ${f.values.map(x => `${x.value} (${x.count})`).join(", ")}`); return; }
   if (flag("detail")) {
     const { listing: l } = await get(base, `apps/${flag("detail")}.json`);

@@ -201,3 +201,14 @@ test("search sorts by fewest edits on request and returns the same yours and rea
     assert.equal(r.results[0].reach, "3 of 4 jobs, from docs");
   } finally { c.kill(); site.close(); }
 });
+
+test("search takes sort: edits puts the fewest edits to make it yours first (build list PR F)", async () => {
+  const site = await serve(); const c = client(site.base);
+  try {
+    await c.call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } });
+    const edits = text(await c.call("tools/call", { name: "search", arguments: { query: "", operable: true, sort: "edits" } }));
+    assert.deepEqual(edits.results.map(x => x.slug), ["cal--diy", "acme--notes"], "4 edits before a listing with nothing to edit");
+    const bad = await c.call("tools/call", { name: "search", arguments: { query: "", operable: true, sort: "stars" } });
+    assert.ok(bad.result?.isError || bad.error, "a sort the tool does not know is refused, so the value reaches sortResults");
+  } finally { c.kill(); site.close(); }
+});

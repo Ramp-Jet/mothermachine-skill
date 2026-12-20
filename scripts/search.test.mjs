@@ -345,3 +345,12 @@ test("the command takes --sort edits", async () => {
     assert.equal(json.results[1].reach, "7 of 10 jobs, from docs");
   } finally { s.close(); }
 });
+
+test("CLI_FLAGS lists every flag the command reads, and nothing it does not (build list PR F)", () => {
+  const src = fs.readFileSync(new URL("./search.mjs", import.meta.url), "utf8");
+  const read = new Set([...src.matchAll(/flag\("([a-z]+)"\)/g)].map(m => m[1]));
+  assert.deepEqual(S.CLI_FLAGS.map(f => f.name).sort(), [...read].sort());
+  for (const f of S.CLI_FLAGS) assert.ok(f.text && typeof f.takes === "string", f.name);
+  assert.ok(S.CLI_FLAGS.find(f => f.name === "sort").takes.includes("edits"), "the sort values come from SORTS");
+  for (const f of S.CLI_FLAGS) assert.ok(S.flagHelp().includes(`--${f.name}`), `--help lists --${f.name}`);
+});

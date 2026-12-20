@@ -33,6 +33,15 @@ body:
       description: Optional. A product it replaces.
       placeholder: Notion
   - type: dropdown
+    id: manifest
+    attributes:
+      label: Does the repo have a mothermachine.json?
+      description: Optional. A file at the repo root that says how an agent uses the software. The spec is at https://mothermachine.ai/schema/v3/mothermachine.json
+      options:
+        - "Yes"
+        - "No"
+        - Not sure
+  - type: dropdown
     id: owner
     attributes:
       label: Is it yours?
