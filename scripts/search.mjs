@@ -35,12 +35,12 @@ const STOP = new Set(("a an the for to of and or with my our your i we is are be
   "automate automated automating automatically").split(" "));
 // Two-letter words (do, is, my) never name a need, so they are not tokens at all.
 const words = s => String(s || "").toLowerCase().replace(/[^a-z0-9+#. -]/g, " ").split(/[\s/,;:()\-]+/).filter(Boolean);
-const tokens = s => words(s).filter(t => t.length > 2 && !STOP.has(t));
+export const tokens = s => words(s).filter(t => t.length > 2 && !STOP.has(t));
 // A light stemmer: strip a plural, then -ing, -ers, -er, so "bookings" and "booking" agree and "invoices" agrees with
 // "invoice". "es" comes off only after a sibilant, so "notes" stays "note" and never matches the word "not". The suffix
 // comes off only when five letters remain: "booking" stays "booking" rather than becoming "book", which is a ledger
 // word in half the finance listings, and "billing" and "selling" keep their meaning the same way.
-const stem = t => t.replace(/(ss|sh|ch|x|z)es$/, "$1").replace(/([^s])s$/, "$1").replace(/(.{5,})(ing|ers|er)$/, "$1");
+export const stem = t => t.replace(/(ss|sh|ch|x|z)es$/, "$1").replace(/([^s])s$/, "$1").replace(/(.{5,})(ing|ers|er)$/, "$1");
 // Interface words describe how, not what. Half the directory mentions them, so they count as a hint, never a subject.
 // Stemmed like the query tokens they are compared with: "server" arrives as "serv", and unstemmed it scored as a subject.
 const HINT = new Set(["api", "rest", "mcp", "cli", "sdk", "server", "docker", "webhook", "webhooks"].map(t => stem(t)));
