@@ -287,6 +287,17 @@ test("a plural of an -ing word matches the word: bookings, booking and book agre
   for (const q of ["booking", "bookings"]) assert.equal(rank(P, q)[0]?.slug, "p--plural", q);
   assert.deepEqual(rank([{ ...P[0], useWhen: ["I keep my books in git"] }], "booking"), [], "booking is not the ledger word book");
 });
+test("the word system is a hint, not a subject: it finds no listing on its own and does not outrank the need", () => {
+  const Y = [
+    { slug: "d--desk", name: "Deskly", tagline: "Ticket system for clinics", useWhen: [], needs: ["open tickets from other systems"], alternativeTo: [], vertical: "support-bookkeeping", capabilities: ["adaptable"], effort: "config-only" },
+    { slug: "h--hr", name: "Staffly", tagline: "Leave and room booking", useWhen: [], needs: ["HR system for a company", "book a room"], alternativeTo: [], vertical: "scheduling-staffing", capabilities: ["adaptable"], effort: "config-only" },
+    { slug: "b--book", name: "Slotly", tagline: "Booking pages", useWhen: [], needs: ["take a booking"], alternativeTo: [], vertical: "scheduling-staffing", capabilities: ["adaptable"], effort: "config-only" },
+  ];
+  assert.deepEqual(rank(Y, "learning management system"), []);
+  assert.deepEqual(rank(Y, "booking system").map(r => r.slug), rank(Y, "booking").map(r => r.slug));
+  assert.equal(rank(Y, "booking system")[0].slug, "b--book");
+  assert.deepEqual(rank(Y, "hr system").map(r => r.slug), ["h--hr"], "hr is two letters and still names a need");
+});
 test("needs score above the tagline and use-when lines and below the name and alternativeTo", () => {
   const N = [
     { slug: "t--tag", name: "Tagly", tagline: "Booking pages for clinics", useWhen: [], needs: [], alternativeTo: [], vertical: "scheduling-staffing", capabilities: ["adaptable"], effort: "config-only" },

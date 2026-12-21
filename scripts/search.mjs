@@ -54,9 +54,11 @@ const STOP = new Set(("a an the for to of and or with my our your i we is are be
   // suite above a booking tool. The noun beside the verb is the need.
   "take takes taking took send sends sending sent manage manages managing management handle handles handling keep keeps keeping " +
   "automate automated automating automatically").split(" "));
-// Two-letter words (do, is, my) never name a need, so they are not tokens at all.
+// Two-letter words (do, is, my) never name a need, so they are not tokens at all. HR is the exception: it is the whole
+// subject of "hr system".
+export const SHORT = new Set(["hr"]);
 const words = s => String(s || "").toLowerCase().replace(/[^a-z0-9+#. -]/g, " ").split(/[\s/,;:()\-]+/).filter(Boolean);
-export const tokens = s => words(s).filter(t => t.length > 2 && !STOP.has(t));
+export const tokens = s => words(s).filter(t => (t.length > 2 || SHORT.has(t)) && !STOP.has(t));
 // A light stemmer: strip a plural, then -ing, -ers, -er, so "bookings" and "booking" agree and "invoices" agrees with
 // "invoice". "es" comes off only after a sibilant, so "notes" stays "note" and never matches the word "not". The suffix
 // comes off only when five letters remain: "booking" stays "booking" rather than becoming "book", which is a ledger
@@ -64,7 +66,9 @@ export const tokens = s => words(s).filter(t => t.length > 2 && !STOP.has(t));
 export const stem = t => t.replace(/(ss|sh|ch|x|z)es$/, "$1").replace(/([^s])s$/, "$1").replace(/(.{5,})(ing|ers|er)$/, "$1");
 // Interface words describe how, not what. Half the directory mentions them, so they count as a hint, never a subject.
 // Stemmed like the query tokens they are compared with: "server" arrives as "serv", and unstemmed it scored as a subject.
-const HINT = new Set(["api", "rest", "mcp", "cli", "sdk", "server", "docker", "webhook", "webhooks"].map(t => stem(t)));
+// "system" is "software" by another name: as a subject it put a help desk first for "hr system". As a hint it still tells
+// a support ticket system from a shop that sells event tickets.
+const HINT = new Set(["api", "rest", "mcp", "cli", "sdk", "server", "docker", "webhook", "webhooks", "system"].map(t => stem(t)));
 // "make" is a stop word and also a product. A stop word counts as a product only where a person names one: as the whole
 // query, or beside a word for replacing it ("Make alternative", "alternative to Make", "replace Make").
 const REPLACING = new Set(["alternative", "alternatives", "replace", "replacing", "replacement", "instead", "vs", "versus"]);

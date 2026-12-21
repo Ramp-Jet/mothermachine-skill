@@ -50,6 +50,11 @@
     { "q": "dental charting for my practice", "top3": [], "vertical": null },
     { "q": "fleet tracking for delivery vans", "top3": [], "vertical": null },
     { "q": "learning management system for online courses", "top3": ["codelitdev--courselit"] },
+    { "q": "learning management system", "top3": ["codelitdev--courselit"] },
+    { "q": "LMS", "top3": ["codelitdev--courselit"] },
+    { "q": "hr system", "top3": ["minthcm--minthcm|frappe--hrms"] },
+    { "q": "booking system", "top3": ["calcom--cal.diy", "alextselegidis--easyappointments"] },
+    { "q": "ticketing system", "top3": ["osticket--osticket|frappe--helpdesk|zammad--zammad|bestpractical--rt|uvdesk--community-skeleton"] },
     { "q": "church membership database", "pending": "membership and database are generic words that a notes database with members matches; needs a stricter two-word rule or a job filter", "top3": [], "vertical": null },
     { "q": "track my car's fuel and mileage", "top3": [], "vertical": null }
   ],
