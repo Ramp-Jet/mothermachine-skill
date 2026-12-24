@@ -3,7 +3,7 @@
   "plain": [
     { "q": "I need an app to take bookings and send invoices", "top3": ["alextselegidis--easyappointments|calcom--cal.diy", "invoiceninja--invoiceninja|pigontech--inkvoice"] },
     { "q": "inventory management for a warehouse", "top3": ["inventree--inventree"] },
-    { "q": "sell t-shirts online", "top3": ["bagisto--bagisto|woocommerce--woocommerce|yournextstore--yournextstore|medusajs--medusa|shopware--shopware|spree--spree|smartstore--smartstore|solidusio--solidus|saleor--saleor|vendurehq--vendure|aimeos--aimeos|sylius--sylius"] },
+    { "q": "sell t-shirts online", "top3": ["bagisto--bagisto|woocommerce--woocommerce|yournextstore--yournextstore|medusajs--medusa|shopware--shopware|spree--spree|smartstore--smartstore|solidusio--solidus|saleor--saleor|vendurehq--vendure|aimeos--aimeos|sylius--sylius|prestashop--prestashop|magento--magento2"] },
     { "q": "run automated workflows on my own server", "top3": ["heymrun--heym|labsai--eddi"] },
     { "q": "shared memory for my coding agents across sessions", "top3": ["kitfunso--hippo-memory|basicmachines-co--basic-memory|yoloshii--clawmem"] },
     { "q": "send a newsletter to my subscribers without paying per contact", "top3": ["pentacent--keila", "tryghost--ghost|billionmail--billionmail"] },
