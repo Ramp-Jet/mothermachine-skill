@@ -61,7 +61,7 @@
   "products": [
     { "q": "open source calendly", "top3": ["calcom--cal.diy|alextselegidis--easyappointments|dennisklappe--cloudmeet|rbbydotdev--someday"] },
     { "q": "something like notion but self hosted", "top3": ["outline--outline|anyproto--anytype-ts|siyuan-note--siyuan|gamosoft--notediscovery|timothepoznanski--poznote|bookstackapp--bookstack|refactoringhq--tolaria|inkeep--open-knowledge|triliumnext--trilium|go-vikunja--vikunja"] },
-    { "q": "quickbooks replacement", "top3": ["invoiceninja--invoiceninja"] },
+    { "q": "quickbooks replacement", "top3": ["invoiceninja--invoiceninja|bigcapitalhq--bigcapital|akaunting--akaunting|frappe--erpnext"] },
     { "q": "replace zendesk", "top3": ["zammad--zammad|chatwoot--chatwoot|frappe--helpdesk|uvdesk--community-skeleton|osticket--osticket|zoho-desk|erxes--erxes|bestpractical--rt|huabeitech--agent-desk"] },
     { "q": "trello alternative", "top3": ["plankanban--planka|wekan--wekan|go-vikunja--vikunja"] },
     { "q": "airtable", "top3": ["baserow--baserow|nocobase--nocobase|directus--directus"] },
