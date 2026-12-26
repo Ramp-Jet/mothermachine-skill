@@ -6,7 +6,7 @@
     { "q": "sell t-shirts online", "top3": ["bagisto--bagisto|woocommerce--woocommerce|yournextstore--yournextstore|medusajs--medusa|shopware--shopware|spree--spree|smartstore--smartstore|solidusio--solidus|saleor--saleor|vendurehq--vendure|aimeos--aimeos|sylius--sylius|prestashop--prestashop|magento--magento2"] },
     { "q": "run automated workflows on my own server", "top3": ["heymrun--heym|labsai--eddi"] },
     { "q": "shared memory for my coding agents across sessions", "top3": ["kitfunso--hippo-memory|basicmachines-co--basic-memory|yoloshii--clawmem"] },
-    { "q": "send a newsletter to my subscribers without paying per contact", "top3": ["pentacent--keila", "tryghost--ghost|billionmail--billionmail"] },
+    { "q": "send a newsletter to my subscribers without paying per contact", "top3": ["pentacent--keila", "tryghost--ghost|billionmail--billionmail|phplist--phplist3"] },
     { "q": "schedule social media posts for several clients", "top3": ["gitroomhq--postiz-app|trypostit--trypost|brightbeanxyz--brightbean-studio"] },
     { "q": "a blog with a paid membership", "top3": ["tryghost--ghost"] },
     { "q": "check my site's seo before launch", "top3": ["seo-skills--seo-audit-skill|harlan-zw--unlighthouse|iannuttall--seo"] },
