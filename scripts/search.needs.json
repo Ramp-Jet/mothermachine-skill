@@ -14,7 +14,7 @@
     { "q": "accept bitcoin payments at my shop", "top3": ["btcpayserver--btcpayserver|bitcart--bitcart"] },
     { "q": "manage product data for several sales channels", "top3": ["unopim--unopim"] },
     { "q": "invoice my clients and take card payments", "top3": ["invoiceninja--invoiceninja|pigontech--inkvoice"] },
-    { "q": "track my personal spending and budget", "top3": ["actualbudget--actual|firefly-iii--firefly-iii|kirill-markin--expense-budget-tracker|tomfunk--fungible"] },
+    { "q": "track my personal spending and budget", "top3": ["actualbudget--actual|firefly-iii--firefly-iii|kirill-markin--expense-budget-tracker|tomfunk--fungible|afaneca--myfin"] },
     { "q": "subscription billing with usage based pricing", "top3": ["meteroid-oss--meteroid|killbill--killbill"] },
     { "q": "double entry bookkeeping for a sole trader", "top3": ["firefly-iii--firefly-iii|ledger--ledger"] },
     { "q": "a wiki for our team docs with sso", "top3": ["outline--outline|bookstackapp--bookstack"] },
