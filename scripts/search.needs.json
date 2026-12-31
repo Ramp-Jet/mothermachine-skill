@@ -33,7 +33,7 @@
     { "q": "run customer surveys", "top3": ["formbricks--formbricks"] },
     { "q": "merge and ocr pdfs on our own server", "top3": ["stirling-tools--stirling-pdf"] },
     { "q": "turn our support mailbox into tickets", "top3": ["uvdesk--community-skeleton|osticket--osticket|zammad--zammad|frappe--helpdesk"] },
-    { "q": "live chat widget with a bot that hands off to a person", "top3": ["livehelperchat--livehelperchat|tiledesk--tiledesk|huabeitech--agent-desk"] },
+    { "q": "live chat widget with a bot that hands off to a person", "top3": ["livehelperchat--livehelperchat|huabeitech--agent-desk"] },
     { "q": "scan receipts and supplier invoices for the bookkeeper", "top3": ["eikek--docspell|papra-hq--papra"] },
     { "q": "help desk for a small support team", "top3": ["zammad--zammad|zoho-desk|huabeitech--agent-desk|chatwoot--chatwoot|uvdesk--community-skeleton|frappe--helpdesk"] },
     { "q": "cut my podcast into short clips with captions", "top3": ["nmbrthirteen--podcli|mutonby--openshorts"] },
